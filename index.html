@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>中学1・2年 社会完全マスター｜全25単元250問＋特設ドリル</title>
+<title>中学社会マスター（中1・中2完全版＋記述問題対応）</title>
 <style>
   :root {
     --bg: #f1f5f9;
@@ -319,6 +319,29 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
 
+  /* 記述問題道場用スタイル */
+  .kw-badge-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+  .kw-badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+    border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+  }
+  .kw-hit { background: var(--success-bg); color: var(--success); border: 1px solid var(--success); }
+  .kw-miss { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
+  .char-counter { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-align: right; margin-top: 4px; }
+  .kanji-warn {
+    background: var(--warn-bg); color: var(--warn); border: 1.5px solid var(--warn);
+    padding: 9px 12px; border-radius: 10px; font-size: 0.86rem; font-weight: 800; margin-top: 6px; display: none;
+  }
+  .hint-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .model-ans-box {
+    background: var(--surface); border: 1.5px solid var(--primary); border-radius: 12px;
+    padding: 12px 14px; margin: 10px 0;
+  }
+  .kanji-point-box {
+    background: var(--warn-bg); border-left: 4px solid var(--warn); border-radius: 8px;
+    padding: 8px 12px; font-size: 0.85rem; margin: 8px 0;
+  }
+
   @media (max-width: 820px) {
     .nav-desktop { display: none; }
     .nav-mobile { display: flex; }
@@ -338,6 +361,7 @@
     <nav class="nav-desktop">
       <button class="nav-btn active" data-view="home" onclick="switchView('home')">🏠 ホーム</button>
       <button class="nav-btn" data-view="quiz" onclick="switchView('quiz')">✏️ 演習・模試</button>
+      <button class="nav-btn" data-view="desc" onclick="switchView('desc')">✍️ 記述道場</button>
       <button class="nav-btn" data-view="special" onclick="switchView('special')">🎯 特設ドリル</button>
       <button class="nav-btn" data-view="cards" onclick="switchView('cards')">🗂️ 暗記カード</button>
       <button class="nav-btn" data-view="study" onclick="switchView('study')">📖 まとめ・年表</button>
@@ -353,6 +377,7 @@
 <nav class="nav-mobile">
   <button class="nav-btn active" data-view="home" onclick="switchView('home')"><span class="nav-icon">🏠</span><span>ホーム</span></button>
   <button class="nav-btn" data-view="quiz" onclick="switchView('quiz')"><span class="nav-icon">✏️</span><span>演習</span></button>
+  <button class="nav-btn" data-view="desc" onclick="switchView('desc')"><span class="nav-icon">✍️</span><span>記述</span></button>
   <button class="nav-btn" data-view="special" onclick="switchView('special')"><span class="nav-icon">🎯</span><span>特設</span></button>
   <button class="nav-btn" data-view="cards" onclick="switchView('cards')"><span class="nav-icon">🗂️</span><span>カード</span></button>
   <button class="nav-btn" data-view="study" onclick="switchView('study')"><span class="nav-icon">📖</span><span>まとめ</span></button>
@@ -363,13 +388,13 @@
   <section id="view-home" class="view active">
     <div class="hero">
       <div>
-        <h1>中学1・2年 社会 全25単元・250問完全網羅</h1>
-        <p>世界地理・日本地理・歴史＋47都道府県・地図記号・時代並べ替え・時差計算までこれ1つで完結！</p>
+        <h1>中学1・2年 社会 全25単元250問＋記述70問</h1>
+        <p>世界地理・日本地理・歴史＋漢字指定＆理由説明の記述道場、都道府県・地図記号・時代並べ替え・時差計算まで完全網羅！</p>
       </div>
       <div class="hero-btns">
         <button class="btn" onclick="quickStart('smart', 10)">🧠 スマート復習10問</button>
+        <button class="btn btn-ghost" onclick="switchView('desc')">✍️ 記述問題道場</button>
         <button class="btn btn-ghost" onclick="quickStart('weak', 0)">🔥 弱点克服</button>
-        <button class="btn btn-ghost" onclick="quickStart('unlearned', 10)">🌱 未学習10問</button>
       </div>
     </div>
 
@@ -534,6 +559,141 @@
       </div>
       <div id="res-unit-chart" style="margin-top:18px;"></div>
       <div id="res-wrong-list" style="margin-top:18px;"></div>
+    </div>
+  </section>
+
+  <!-- 2.5 記述問題道場（漢字指定・短答記述 35問 ＋ 理由・特色・説明記述 35問） -->
+  <section id="view-desc" class="view">
+    <div id="desc-setup" class="card">
+      <div class="section-title">
+        <span>✍️ 記述問題道場（定期テスト・入試対策 全70問）</span>
+        <span id="desc-master-badge" class="badge badge-special">習得 0 / 70</span>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="display:block; font-size:0.82rem; font-weight:700; color:var(--text-muted); margin-bottom:5px;">出題タイプ</label>
+        <div class="mode-toggle">
+          <button id="dm-kanji" class="active" onclick="setDescMode('kanji')">🀄 漢字指定・短答（35問）</button>
+          <button id="dm-essay" onclick="setDescMode('essay')">📝 理由・特色・説明（35問）</button>
+          <button id="dm-mix" onclick="setDescMode('mix')">🔀 ミックス（70問）</button>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>分野</label>
+          <select id="d-field">
+            <option value="all">全範囲（世界地理・日本地理・歴史）</option>
+            <option value="world">🌏 世界地理</option>
+            <option value="japan">🗾 日本地理</option>
+            <option value="hist">🏯 歴史</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>絞り込み</label>
+          <select id="d-filter">
+            <option value="all">すべて</option>
+            <option value="unmastered">🌱 未正解のみ</option>
+            <option value="weak">🔥 苦手登録・要復習のみ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>出題数</label>
+          <select id="d-count">
+            <option value="5">5問</option>
+            <option value="10" selected>10問</option>
+            <option value="20">20問</option>
+            <option value="0">範囲すべて</option>
+          </select>
+        </div>
+      </div>
+      <div id="d-setup-err" style="color:var(--danger); font-weight:700; font-size:0.88rem; margin-bottom:10px; display:none;"></div>
+      <button class="btn btn-special" style="width:100%; padding:13px;" onclick="startDesc()">✍️ 記述道場をスタート！</button>
+    </div>
+
+    <div id="desc-play" class="card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span id="dp-type-badge" class="badge badge-special">漢字指定</span>
+          <span id="dp-field-badge" class="badge badge-japan">日本地理</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span id="dp-prog" style="font-weight:800;">1 / 10</span>
+          <button class="btn btn-outline btn-sm" onclick="abortDesc()">中断</button>
+        </div>
+      </div>
+      <div class="progress-bar" style="height:7px; margin-bottom:14px;">
+        <div id="dp-bar" class="progress-fill" style="width:10%; background:var(--special);"></div>
+      </div>
+
+      <div id="dp-q" class="quiz-q-text"></div>
+
+      <!-- 漢字指定・短答入力エリア -->
+      <div id="dp-kanji-area" style="display:none;">
+        <input type="text" id="dk-input" placeholder="漢字で入力してください（例：仙台市）" autocomplete="off">
+        <div id="dk-warn" class="kanji-warn">⚠️ 漢字で入力してみよう！（ひらがな・カタカナのまま送信されています。もう一度確認して送信するか、ヒントを使ってね）</div>
+        <div class="hint-bar">
+          <button class="btn btn-outline btn-sm" onclick="showDkHint('len')">📏 文字数ヒント</button>
+          <button class="btn btn-outline btn-sm" onclick="showDkHint('first')">🔤 1文字目ヒント</button>
+          <button class="btn btn-outline btn-sm" onclick="showDkHint('yomi')">🗣️ 読みがなヒント</button>
+        </div>
+        <div id="dk-hint-out" style="font-size:0.86rem; font-weight:700; color:var(--warn); margin-bottom:10px; display:none;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="dk-submit-btn" style="flex:1;" onclick="submitDkAnswer(false)">判定する（Enter）</button>
+          <button class="btn btn-outline" id="dk-giveup-btn" onclick="submitDkAnswer(true)">答えを見る</button>
+        </div>
+      </div>
+
+      <!-- 理由・特色・説明記述入力エリア -->
+      <div id="dp-essay-area" style="display:none;">
+        <textarea id="de-input" rows="4" placeholder="ここに理由や特色を記述してください（20〜60字程度を目安に）" oninput="updateEssayCount()"></textarea>
+        <div class="char-counter" id="de-count">現在 0 文字</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button class="btn btn-primary" id="de-submit-btn" style="flex:1;" onclick="submitDeAnswer(false)">🔍 キーワード自動チェック＆採点</button>
+          <button class="btn btn-outline" id="de-think-btn" onclick="submitDeAnswer(true)">💭 頭の中で答えて模範解答を見る</button>
+        </div>
+      </div>
+
+      <!-- 記述フィードバック＆自己採点 -->
+      <div id="dp-fb" class="feedback-box">
+        <div id="dp-fb-title" style="font-weight:900; font-size:1.05rem; margin-bottom:6px;"></div>
+        <div id="dp-kw-section" style="display:none;">
+          <div style="font-size:0.82rem; font-weight:800; color:var(--text-muted);">必須キーワード判定（緑：含まれた／赤：不足）</div>
+          <div id="dp-kw-badges" class="kw-badge-wrap"></div>
+        </div>
+        <div class="model-ans-box">
+          <div style="font-size:0.78rem; font-weight:800; color:var(--primary);">【模範解答】</div>
+          <div id="dp-model-ans" style="font-weight:900; font-size:1.08rem; margin-top:2px;"></div>
+          <div id="dp-yomi" style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;"></div>
+        </div>
+        <div id="dp-exp" style="font-size:0.9rem; margin:8px 0;"></div>
+        <div id="dp-point" class="kanji-point-box" style="display:none;"></div>
+
+        <!-- 説明記述の自己採点ボタン -->
+        <div id="dp-self-grade" style="display:none; margin:12px 0; padding:12px; background:var(--surface); border-radius:10px; border:1px solid var(--border);">
+          <div style="font-size:0.84rem; font-weight:800; margin-bottom:8px;">模範解答と採点ポイントを見て自己採点しよう：</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-success" style="flex:1;" onclick="gradeEssay('ok')">⭕ 完答（○）</button>
+            <button class="btn btn-warn" style="flex:1;" onclick="gradeEssay('tri')">🔺 惜しい（△）</button>
+            <button class="btn btn-danger" style="flex:1;" onclick="gradeEssay('ng')">❌ もう一度（×）</button>
+          </div>
+        </div>
+
+        <div id="dp-fb-actions" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px;">
+          <button id="dp-weak-btn" class="btn btn-outline btn-sm" onclick="toggleDescWeak()">☆ 苦手登録</button>
+          <button id="dp-next-btn" class="btn btn-primary" onclick="nextDescQuestion()">次の問題へ →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="desc-result" class="card" style="display:none; text-align:center;">
+      <div style="font-size:2.4rem; margin-bottom:6px;">✍️</div>
+      <h2 id="dr-score" style="font-size:1.35rem; font-weight:900;"></h2>
+      <p id="dr-msg" style="color:var(--text-muted); margin:4px 0 16px;"></p>
+      <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:8px;">
+        <button id="dr-retry-btn" class="btn btn-warn" onclick="retryDescWrong()" style="display:none;">🔥 間違えた・惜しい問題だけ再挑戦</button>
+        <button class="btn btn-primary" onclick="resetDescUI()">道場トップへ戻る</button>
+        <button class="btn btn-outline" onclick="switchView('home')">ホームへ</button>
+      </div>
+      <div id="dr-wrong-list" style="text-align:left; margin-top:18px;"></div>
     </div>
   </section>
 
@@ -1101,6 +1261,91 @@ const QUESTIONS = RAW_Q.map(r => ({
 }));
 
 // =========================================================
+// 2.5 記述問題道場データ（漢字指定35問 ＋ 理由・特色説明35問）
+// =========================================================
+// 漢字指定: [id, f, q, a, [別解], 読みがな, 解説, 漢字ミス注意ポイント]
+const RAW_DESC_KANJI = [
+  ["dk1","japan","東北地方の地方中枢都市を漢字で答えよ。","仙台市",["仙台"],"せんだいし","宮城県の県庁所在地で、東北地方の政治・経済・文化の中心となる政令指定都市です。","「仙」のつくりは「山」。「市」まで書くのが丁寧です（仙台も許容）。"],
+  ["dk2","japan","北海道の地方中枢都市を漢字で答えよ。","札幌市",["札幌"],"さっぽろし","北海道の道庁所在地で、開拓使が置かれたことから計画的な格子状の街並みが広がります。","「幌」は「巾＋光＋日＋比」ではなく、巾へんに「晃」です。"],
+  ["dk3","japan","中国・四国地方の地方中枢都市を漢字で答えよ。","広島市",["広島"],"ひろしまし","太田川の三角州に発達した政令指定都市で、中国地方の経済・行政の中心です。","「島」の字を「鳥」と書き間違えないよう注意。"],
+  ["dk4","japan","九州地方の地方中枢都市を漢字で答えよ。","福岡市",["福岡"],"ふくおかし","アジアの玄関口として発展する九州最大の都市で、九州地方の政治・経済の中心です。","「福」のへんは「ネ（しめすへん）」。"],
+  ["dk5","japan","川が山地から平野に出るところに土砂が積もってできる地形を漢字3字で答えよ。","扇状地",[],"せんじょうち","水はけがよいため、甲府盆地などでは果樹園として利用されます。","「扇」は「戸」の下に「羽」。"],
+  ["dk6","japan","川の河口に細かい土砂が積もってできる平坦な地形を漢字3字で答えよ。","三角州",[],"さんかくす","広島市や大阪市など、日本の多くの大都市が発達しています。","「洲」ではなく「州」を使うのが一般的です。"],
+  ["dk7","japan","木曽三川の下流部などで、洪水から集落を守るため堤防で囲んだ地形を漢字2字で答えよ。","輪中",[],"わじゅう","岐阜県・愛知県・三重県にまたがる低湿地帯に見られました。","「輪」のつくりを丁寧に書こう。"],
+  ["dk8","japan","温暖な気候を活かし、ビニールハウスなどで作物の出荷時期を早める農業を漢字4字で答えよ。","促成栽培",[],"そくせいさいばい","高知平野や宮崎平野できゅうり・ピーマン・なすなどが栽培されます。","「促」はにんべんに「足」。「栽」は土に「戈」。"],
+  ["dk9","japan","長野県の高冷地などで、涼しい夏を活かして出荷時期をずらす農業を漢字4字で答えよ。","抑制栽培",[],"よくせいさいばい","野辺山原や嬬恋村でレタス・キャベツが夏〜秋に出荷されます。","「抑」はてへんに「卬（うさぎではなく仰のつくり）」。"],
+  ["dk10","japan","大都市の近くで新鮮な野菜や花を栽培し、すぐ出荷する農業を漢字4字で答えよ。","近郊農業",[],"きんこうのうぎょう","千葉県や茨城県など、東京大都市圏の周辺でさかんです。","「郊」は「交」におおざと（阝）。"],
+  ["dk11","japan","農山村から若者が都市へ流出し、地域の生活維持が困難になる現象を漢字3字で答えよ。","過疎化",["過疎"],"かそか","中国山地や四国山地などの山間部で深刻化しています。","「疎」は「疋」へんに「束」。"],
+  ["dk12","japan","子どもの数が減り、65歳以上の高齢者の割合が高まる人口問題を漢字5字で答えよ。","少子高齢化",[],"しょうしこうれいか","労働力不足や社会保障費の増大が日本の大きな課題です。","「齢」は「歯」へんに「令」。"],
+  ["dk13","japan","人口50万人以上の大都市のうち、政令で指定され都道府県並みの権限をもつ都市を漢字6字で答えよ。","政令指定都市",[],"せいれいしていとし","札幌市・仙台市・横浜市・大阪市・福岡市など全国に20市あります。","「政」と「令」の順序に注意。"],
+  ["dk14","japan","沿岸から200海里以内で、水産資源や鉱産資源の権利が沿岸国に認められる水域を漢字7字で答えよ。","排他的経済水域",[],"はいたてきけいざいすいいき","日本の面積は世界第6位と非常に広大です。","「排」はてへんに「非」。「済」はさんずいに「斉」。"],
+  ["dk15","japan","択捉・国後・色丹・歯舞の4島からなる、日本がロシアに返還を求めている領土を漢字4字で答えよ。","北方領土",[],"ほっぽうりょうど","戦後まもなくソ連に占領されて以来、日本の重要な外交課題です。","「領」は「令」におおがい（頁）。"],
+  ["dk16","japan","東京・横浜・川崎の臨海部に広がり、印刷・機械工業が盛んな工業地帯を漢字6字で答えよ。","京浜工業地帯",[],"けいひんこうぎょうちたい","東京の「京」と横浜の「浜」をとって名づけられました。","「浜」はさんずいに「兵」。"],
+  ["dk17","japan","愛知県豊田市を中心に自動車工業が極めて盛んな、出荷額日本一の工業地帯を漢字6字で答えよ。","中京工業地帯",[],"ちゅうきょうこうぎょうちたい","日本の三大工業地帯の中で最大の工業製品出荷額を誇ります。","「地帯」と「地域」の区別（三大工業地帯は京浜・中京・阪神）。"],
+  ["dk18","japan","大阪湾岸に広がり、中小企業の高い技術力や鉄鋼・化学が盛んな工業地帯を漢字6字で答えよ。","阪神工業地帯",[],"はんしんこうぎょうちたい","大阪の「阪」と神戸の「神」をとって名づけられました。","「阪」はこざとへん（阝）に「反」（坂ではない）。"],
+  ["dk19","japan","瀬戸内海沿岸に広がり、石油化学コンビナートが並ぶ工業地域を漢字7字で答えよ。","瀬戸内工業地域",[],"せとうちこうぎょうちいき","岡山県倉敷市（水島）や山口県周南市などが中心です。","ここは「工業地帯」ではなく「工業地域」。"],
+  ["dk20","world","イギリスのロンドンを通る経度0度の経線を漢字5字で答えよ。","本初子午線",[],"ほんしょしごせん","この線を基準に東経180度・西経180度に分かれます。","「午」は「牛」と突き抜けないように注意。"],
+  ["dk21","world","温帯のうち、夏に乾燥し冬に雨が降り、オリーブやぶどうを栽培する気候を漢字6字で答えよ。","地中海性気候",[],"ちちゅうかいせいきこう","イタリアやスペインなど地中海沿岸に見られます。","「性」を忘れやすいので注意。"],
+  ["dk22","world","日本の標準時子午線（東経135度）が通る兵庫県内の都市を漢字3字で答えよ。","明石市",["明石"],"あかしし","ロンドン（経度0度）との時差はちょうど9時間です。","「明」＋「石」＋「市」。"],
+  ["dk23","hist","推古天皇の摂政となり、冠位十二階・十七条の憲法・遣隋使を行った人物を漢字4字で答えよ。","聖徳太子",["厩戸王"],"しょうとくたいし","法隆寺を建て、仏教を保護して飛鳥文化を花開かせました。","「徳」の「心」の上の横棒（一）を忘れやすいので注意。"],
+  ["dk24","hist","743年、新しく開墾した土地の永久私有を認め、荘園の始まりとなった法律を漢字7字で答えよ。","墾田永年私財法",[],"こんでんえいねんしざいほう","公地公民の原則がくずれ、貴族や寺社が私有地を広げました。","「墾」は「艮＋土」の上に「豸」。「私」と「財」も正確に。"],
+  ["dk25","hist","奈良時代に何度も遭難しながら来日し、唐招提寺を建てた唐の僧を漢字2字で答えよ。","鑑真",[],"がんじん","来日時は失明していましたが、日本に正しい仏教の戒律を伝えました。","「鑑」はかねへんに「監」。"],
+  ["dk26","hist","平安時代中期に『源氏物語』を書いた女性作家を漢字3字で答えよ。","紫式部",[],"むらさきしきぶ","国風文化を代表する長編物語で、当時の貴族の生活を描きました。","「紫」の下は「糸」。"],
+  ["dk27","hist","1232年に執権・北条泰時が定めた、武士のための最初の法律を漢字5字で答えよ。","御成敗式目",["貞永式目"],"ごせいばいしきもく","51か条からなり、公平な裁判の基準となりました。","「敗」は「貝」に「攵」。「式目」の2字も正確に。"],
+  ["dk28","hist","織田信長が城下町の商業を活発にするため、市場の税を免除し座の特権を廃止した政策を漢字で答えよ。","楽市・楽座",["楽市楽座"],"らくいちらくざ","自由な商業活動を認め、安土城下町などを発展させました。","「楽」の書き順に注意。中点（・）の有無はどちらも正解。"],
+  ["dk29","hist","豊臣秀吉が全国の田畑の面積や収穫量（石高）を統一基準で測量した政策を漢字4字で答えよ。","太閤検地",[],"たいこうけんち","全国を同じものさし・ますで測り、年貢の基準を統一しました。","「閤」は門構えの中に「合」。"],
+  ["dk30","hist","豊臣秀吉が農民から武器を取り上げ、一揆を防いで兵農分離を進めた政策を漢字2字で答えよ。","刀狩",["刀狩り"],"かたながり","取り上げた刀は京都の方広寺の大仏造りのくぎなどに使われました。","「狩」はけものへんに「守」。"],
+  ["dk31","hist","江戸幕府の3代将軍・徳川家光が制度化した、大名を1年おきに江戸と領地で往復させるしくみを漢字4字で答えよ。","参勤交代",[],"さんきんこうたい","大名の財力を消耗させ、幕府への反乱を防ぐ目的がありました。","「勤」のつくりは「力」。"],
+  ["dk32","hist","8代将軍・徳川吉宗が行った、倹約令・新田開発・目安箱の設置などの改革を漢字5字で答えよ。","享保の改革",[],"きょうほうのかいかく","江戸の三大改革の最初で、幕府財政の再建を目指しました。","「享」は「亨」ではなく下が「子」。"],
+  ["dk33","hist","1854年にペリーと結び、下田・箱館の2港を開いて鎖国を終わらせた条約を漢字6字で答えよ。","日米和親条約",[],"にちべいわしんじょうやく","貿易はまだ始まらず、アメリカ船への薪や水の補給などを認めました。","「和親」と「修好通商」を混同しないように注意。"],
+  ["dk34","hist","1858年に大老・井伊直弼が調印した、領事裁判権の承認と関税自主権の欠如を含む条約を漢字8字で答えよ。","日米修好通商条約",[],"にちべいしゅうこうつうしょうじょうやく","アメリカ総領事ハリスと結び、5港での貿易が始まりました。","「修好」の「修」はにんべんに「攸」。"],
+  ["dk35","hist","1867年に15代将軍・徳川慶喜が政権を朝廷に返上した出来事を漢字4字で答えよ。","大政奉還",[],"たいせいほうかん","武力倒幕を避け、新しい政治体制でも徳川氏の影響力を残そうとしました。","「還」はしんにょうに「睘」。"]
+];
+
+// 理由・特色説明: [id, f, q, modelAns, [[kw1, 同義語...], [kw2...]], 採点ポイント]
+const RAW_DESC_ESSAY = [
+  ["de1","japan","日本の太平洋側で、冬に晴れの日が多く乾燥する理由を説明せよ。","冬に吹く北西の季節風が、日本海側で雪を降らせたあと、山脈を越えて乾いた風となって吹き下ろすため。",[["季節風","北西"],["山脈","山地","越え"],["乾いた","乾燥"]],"「北西の季節風」「山脈を越える」「乾いた風」の3点が入っていれば完答！"],
+  ["de2","japan","日本の日本海側で、冬に雪が多く降る理由を説明せよ。","冬に大陸から吹く北西の季節風が、暖流の対馬海流の上を通って水蒸気をふくみ、山脈にぶつかって雪を降らせるため。",[["季節風","北西"],["対馬海流","暖流","水蒸気","湿気"],["山脈","山地","ぶつか"]],"「北西の季節風」「対馬海流（水蒸気）」「山脈にぶつかる」が必須ポイント。"],
+  ["de3","japan","瀬戸内海沿岸（瀬戸内の気候）で、一年中降水量が少ない理由を説明せよ。","夏は四国山地、冬は中国山地に季節風がさえぎられるため。",[["中国山地"],["四国山地"],["季節風","さえぎ","阻"]],"「中国山地」「四国山地」「季節風をさえぎる」の3要素を明記しよう。"],
+  ["de4","japan","高知平野や宮崎平野で、きゅうりやピーマンなどの促成栽培がさかんな理由を説明せよ。","暖流の黒潮の影響で冬でも温暖な気候を活かし、ビニールハウスを使って出荷時期を早め、高値で売れる時期に出荷できるため。",[["黒潮","温暖","暖かい"],["ビニールハウス","早め"],["高値","高い","有利"]],"「冬でも温暖（黒潮）」「出荷時期を早める（高く売れる）」の2点がカギ。"],
+  ["de5","japan","長野県の野辺山原などの高冷地で、レタスやキャベツの抑制栽培を行う理由を説明せよ。","標高が高く夏でも涼しい気候を活かし、平地で夏野菜が出回りにくい時期に出荷することで高値で取引できるため。",[["標高","涼しい","冷涼"],["平地","出回りにくい","少ない","ずらし"],["高値","有利","高く"]],"「夏でも涼しい」「平地で少ない時期に出荷（高く売れる）」を書こう。"],
+  ["de6","japan","東京や大阪などの大都市周辺で、近郊農業がさかんな理由を説明せよ。","大きな消費地（市場）が近くにあるため、輸送費を抑えながら新鮮な野菜や花をすぐに届けられるため。",[["消費地","市場","大都市","近く"],["輸送費","運賃","安く"],["新鮮","すぐ"]],"「消費地が近い」「輸送費が安い」「新鮮なまま届けられる」がポイント。"],
+  ["de7","japan","日本の工業地帯・工業地域が太平洋ベルトに集中した理由を説明せよ。","原料を海外から輸入し、製品を輸出するのに便利な港（臨海部）が多く、大都市圏という大きな消費地にも近いため。",[["輸入","原料"],["輸出","製品","港","臨海"],["消費地","大都市"]],"「原料輸入・製品輸出に便利な港（臨海部）」「大消費地に近い」を入れよう。"],
+  ["de8","japan","九州地方や東北地方の高速道路・空港周辺に、半導体（IC）工場が多く進出した理由を説明せよ。","ICは小さくて軽く高価なため、航空機やトラックで輸送しやすく、きれいな水と豊富な労働力が確保できるため。",[["小さく","軽く","高価"],["航空","空港","高速道路","輸送"],["水","労働力"]],"「小さくて軽く高価（航空輸送向き）」「きれいな水・労働力」が重要。"],
+  ["de9","japan","鹿児島県や宮崎県のシラス台地で、稲作よりも畑作や畜産がさかんな理由を説明せよ。","火山灰が積もった土地で水はけがよすぎるため、水を張る稲作に向かず、さつまいもや茶の栽培、畜産に適しているため。",[["火山灰"],["水はけ"],["稲作に向か","畑作","畜産"]],"「火山灰」「水はけがよすぎる（水がたまりにくい）」を必ず入れよう。"],
+  ["de10","japan","北海道の十勝平野で、同じ畑で作物を毎年変える輪作が行われる理由を説明せよ。","同じ作物を続けて栽培することによる連作障害（病害虫の発生や土壌の栄養不足）を防ぎ、地力を保つため。",[["連作障害","病害虫","栄養"],["防ぐ","保つ","地力"]],"「連作障害を防ぐ（地力を保つ）」という表現が書ければ完璧！"],
+  ["de11","japan","日本の食料自給率（カロリーベース）が約38%まで低下した理由を説明せよ。","食生活が欧米化して米の消費が減り、輸入に頼る肉類・油脂・小麦などの消費が増えたため。",[["欧米化","食生活"],["米","減"],["肉","小麦","油脂","輸入"]],"「食生活の欧米化」「米の消費減少」「肉・小麦・油脂の輸入増」がカギ。"],
+  ["de12","japan","日本企業が海外へ工場を移転させた結果、国内で「産業の空洞化」が起きる理由を説明せよ。","安い労働力や現地市場を求めて海外生産が増えた結果、国内の工場が減少し、雇用や技術が失われるため。",[["安い労働力","コスト","海外"],["国内","工場","減少"],["雇用","技術"]],"「安い労働力を求めて海外移転」「国内の雇用や工場が減少」を押さえよう。"],
+  ["de13","japan","東北地方の三陸沖が世界有数の好漁場になっている理由を説明せよ。","暖流の黒潮と寒流の親潮がぶつかる「潮目」にあたり、プランクトンが豊富に発生して多くの魚が集まるため。",[["黒潮","暖流"],["親潮","寒流"],["潮目","ぶつか","プランクトン"]],"「黒潮と親潮がぶつかる（潮目）」「プランクトンが豊富」が必須。"],
+  ["de14","japan","本州四国連絡橋の開通により、四国側で「ストロー現象」が課題となった理由を説明せよ。","交通が便利になったことで、地方の買い物客や企業・人口が、より大きな都市圏（京阪神など）へ吸い取られてしまうため。",[["交通","便利"],["人口","客","企業"],["大都市","吸い取","流出"]],"「交通網の整備で、地方の人口や経済力が大都市に吸い取られる」と説明しよう。"],
+  ["de15","japan","東京一極集中によって生じる都市の課題を2つ以上あげて説明せよ。","通勤・通学ラッシュや住宅難、ヒートアイランド現象が起きるほか、大地震などの災害時に日本の政治・経済機能がマヒする危険がある。",[["通勤","ラッシュ","住宅","ヒートアイランド"],["災害","地震","マヒ"]],"生活面の課題（通勤ラッシュ等）と防災面の課題（災害時の機能マヒ）を挙げよう。"],
+  ["de16","world","乾燥帯（砂漠気候）の伝統的な家の壁が厚く、窓が小さく作られている理由を説明せよ。","昼と夜の激しい気温差をやわらげ、強い日差しや砂ぼこりが室内に入るのを防ぐため。",[["気温差","暑さ","寒さ"],["日差し","砂","防ぐ"]],"「激しい気温差をやわらげる」「強い日差し・砂ぼこりを防ぐ」がポイント。"],
+  ["de17","world","ヨーロッパ北西部が高緯度にあるにもかかわらず、冬でも比較的温暖な理由を説明せよ。","暖流の北大西洋海流の上を吹く偏西風が、暖かい空気を陸地へ運ぶため。",[["北大西洋海流","暖流"],["偏西風"],["暖かい","運ぶ"]],"「北大西洋海流（暖流）」「偏西風」の2大キーワードは絶対に外せない！"],
+  ["de18","world","ヨーロッパの多くの国がEU（ヨーロッパ連合）を結成し、共通通貨ユーロを導入した目的を説明せよ。","国境を越えた人や物・お金の移動を自由にし、両替の手間や為替リスクを減らして域内の経済発展と平和を実現するため。",[["自由","移動","関税"],["両替","経済","発展","平和"]],"「移動の自由化」「経済発展・平和の実現」をまとめよう。"],
+  ["de19","world","アフリカ諸国に直線的な国境線が多い理由と、それによって生じた問題を説明せよ。","欧米列強が植民地支配の際に民族の分布を無視して分割したため、独立後に民族紛争の原因となった。",[["植民地","欧米","列強"],["民族","無視"],["紛争","対立"]],"「欧米の植民地分割」「民族分布を無視」「独立後の民族紛争」の3点セット。"],
+  ["de20","world","モノカルチャー経済をとるアフリカ諸国などが抱える経済的な課題を説明せよ。","特定の農産物や鉱産資源の輸出に頼っているため、国際価格の変動や天候不良によって国の収入が大きく不安定になること。",[["特定","単一","頼"],["価格","変動","天候"],["不安定","収入"]],"「特定の産物に依存」「価格変動や天候不良で収入が不安定」と書こう。"],
+  ["de21","world","東南アジアやアフリカでプランテーション農業が広まった歴史的背景を説明せよ。","植民地時代に欧米諸国が、現地の安価な労働力を使って本国向けの商品作物を大規模に栽培する農園をつくったため。",[["植民地","欧米"],["安価","安い","労働力"],["商品作物","輸出","大規模"]],"「植民地時代」「欧米資本」「安価な労働力で商品作物を栽培」がカギ。"],
+  ["de22","world","インド南部のバンガロールを中心にICT産業が急成長した理由を説明せよ。","英語が話せて理数系に強い優秀な人材が多く、アメリカとの時差を活かして24時間体制で開発ができるため。",[["英語","理数","人材"],["アメリカ","時差"]],"「英語・理数系人材の豊富さ」「アメリカとの時差の活用」の2点。"],
+  ["de23","world","オーストラリアの最大の貿易相手国が、かつてのイギリスから中国・日本などアジアへ変化した理由を説明せよ。","イギリスのEC（EU）加盟を機にアジアとの結びつきを強め、高度経済成長を遂げた日本や中国へ鉄鉱石・石炭を大量輸出するようになったため。",[["アジア","中国","日本"],["鉄鉱石","石炭","資源"],["EC","EU","イギリス","結びつき"]],"「イギリスのEC加盟」「アジア（日本・中国）の経済発展と資源輸出」を押さえよう。"],
+  ["de24","world","アマゾン川流域の熱帯雨林（セルバ）が急速に減少している主な原因を説明せよ。","農地や牧場の開発、道路建設、木材の伐採などが大規模に進められているため。",[["農地","牧場","開発"],["伐採","道路"]],"「農地・牧場開発」「森林伐採・道路建設」を具体的に書こう。"],
+  ["de25","hist","聖徳太子が「冠位十二階」を定めた目的を説明せよ。","豪族の家柄にとらわれず、才能や功績のある人物を役人に登用し、天皇中心の政治を進めるため。",[["家柄","出身"],["才能","能力","功績"],["天皇中心","登用"]],"「家柄にとらわれず」「才能や功績で登用」が最大のポイント！"],
+  ["de26","hist","奈良時代に「墾田永年私財法」が出された理由と、その結果起きた変化を説明せよ。","人口増加で口分田が不足したため開墾を奨励したが、結果として公地公民がくずれ、貴族や寺社の私有地（荘園）が広がった。",[["口分田","不足","開墾"],["公地公民","くずれ"],["荘園","私有地"]],"理由（口分田不足・開墾奨励）と結果（荘園の広がり）の両方を書こう。"],
+  ["de27","hist","894年に菅原道真の提案で遣唐使が停止された理由と、文化への影響を説明せよ。","唐が衰退して航海も危険になったため停止され、その結果、日本の風土に合った独自の国風文化が発達した。",[["唐","衰退","危険"],["国風文化","独自"]],"「唐の衰退」と「国風文化の発達」を結びつけて説明しよう。"],
+  ["de28","hist","鎌倉幕府の執権・北条泰時が「御成敗式目」を定めた目的を説明せよ。","これまでの武士の慣習や道徳をもとに裁判の基準を明確にし、御家人同士の争いを公平に裁くため。",[["武士","慣習","基準"],["公平","裁判"]],"「武士の慣習をもとに」「公平な裁判の基準を示す」が必須キーワード。"],
+  ["de29","hist","元寇（文永の役・弘安の役）のあと、鎌倉幕府の支配力が衰えた理由を説明せよ。","外国との防衛戦だったため新たに奪う土地がなく、戦った御家人に十分な恩賞を与えられず、幕府への不満が高まったため。",[["土地","奪","防衛"],["恩賞","与えられ"],["御家人","不満"]],"「新たな土地がない」「恩賞を与えられない」「御家人の不満」の3ステップ！"],
+  ["de30","hist","織田信長が城下町で「楽市・楽座」を行った目的を説明せよ。","市場の税を免除し、座の独占権を廃止して自由な商業を活発にし、城下町を繁栄させて自らの経済力を強めるため。",[["税","免除"],["座","特権","廃止","自由"],["城下町","商業","繁栄","経済力"]],"「税の免除・座の特権廃止」「商業を活発にして城下町を繁栄させる」がカギ。"],
+  ["de31","hist","豊臣秀吉が「刀狩」を行った目的を説明せよ。","農民から武器を取り上げて一揆を防ぎ、農業に専念させるとともに、武士と農民の身分を分ける（兵農分離）ため。",[["一揆","防ぐ","武器"],["農業","専念"],["兵農分離","身分"]],"「一揆の防止」「農業専念」「兵農分離」のうち2点以上入れよう。"],
+  ["de32","hist","江戸幕府が「参勤交代」を制度化した目的を説明せよ。","大名に1年おきに江戸と領地を往復させて莫大な費用を使わせ、大名の財力を弱めて幕府への反乱を防ぐため。",[["費用","財力","弱め","使わせ"],["反乱","防ぐ","統制"]],"「莫大な費用を使わせて財力を弱める」「幕府への反乱を防ぐ」が必須。"],
+  ["de33","hist","江戸幕府が「鎖国」を行った理由を2つ説明せよ。","キリスト教の布教を禁止して幕府への反乱を防ぐとともに、幕府が海外貿易の利益を独占するため。",[["キリスト教","禁止","反乱"],["貿易","独占","利益"]],"①キリスト教禁止（反乱防止）②貿易の独占、の2本柱を書こう。"],
+  ["de34","hist","日米修好通商条約で貿易が始まったあと、日本国内の物価が急上昇した理由を説明せよ。","生糸や茶などの輸出が急増して国内で品不足になったことや、金と銀の交換比率の差で大量の金が海外へ流出したため。",[["生糸","輸出","品不足"],["金","流出","交換比率"]],"「生糸などの輸出増による品不足」「金の海外流出」のどちらかを詳しく書ければ○、両方で満点！"],
+  ["de35","hist","1867年に徳川慶喜が「大政奉還」を行った意図を説明せよ。","薩摩・長州などの武力による倒幕を避け、朝廷のもとで開かれる諸大名の会議で徳川氏が中心的な地位を保とうとしたため。",[["武力","倒幕","避け"],["徳川","中心","地位","影響力","会議"]],"「武力倒幕を避ける」「新体制でも徳川氏の影響力を残す」の2点がポイント。"]
+];
+
+const DESC_KANJI = RAW_DESC_KANJI.map(r => ({ id:r[0], type:"kanji", f:r[1], q:r[2], a:r[3], alt:r[4], yomi:r[5], e:r[6], pt:r[7] }));
+const DESC_ESSAY = RAW_DESC_ESSAY.map(r => ({ id:r[0], type:"essay", f:r[1], q:r[2], a:r[3], kws:r[4], pt:r[5] }));
+const ALL_DESC = [...DESC_KANJI, ...DESC_ESSAY];
+
+// =========================================================
 // 3. 特設トレーニング用データ（47都道府県・22地図記号・年表・時差都市）
 // =========================================================
 const PREFS = [
@@ -1205,6 +1450,8 @@ let state = {
   stats: {},       // { qId: { ok:0, ng:0, last: timestamp } }
   weak: [],        // 苦手ID
   memos: {},       // { qId: "メモ" }
+  descStats: {},   // { dId: { ok:0, tri:0, ng:0 } }
+  descWeak: [],    // 記述の苦手ID
   todayDate: "",
   todayCount: 0,
   goal: 20,
@@ -1225,6 +1472,8 @@ function loadState() {
       const p = JSON.parse(raw);
       state = Object.assign(state, p);
       state.settings = Object.assign({ theme:"light", font:1, sound:true }, p.settings || {});
+      if (!state.descStats) state.descStats = {};
+      if (!state.descWeak) state.descWeak = [];
     }
   } catch(e) {}
   const t = todayStr();
@@ -1327,6 +1576,7 @@ function switchView(id) {
   document.getElementById("view-" + id).classList.add("active");
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
   if (id === "home") renderHome();
+  if (id === "desc") updateDescMasterBadge();
   if (id === "cards") initFlashcards();
   window.scrollTo({ top:0, behavior:"smooth" });
 }
@@ -1415,8 +1665,8 @@ function saveGoal() {
 function openResetModal() { document.getElementById("reset-modal").classList.add("show"); }
 function closeModal(id) { document.getElementById(id).classList.remove("show"); }
 function confirmReset() {
-  state.stats = {}; state.weak = []; state.memos = {}; state.todayCount = 0; state.streakDays = 0;
-  saveState(); closeModal("reset-modal"); renderHome(); showToast("学習データをリセットしました");
+  state.stats = {}; state.weak = []; state.memos = {}; state.descStats = {}; state.descWeak = []; state.todayCount = 0; state.streakDays = 0;
+  saveState(); closeModal("reset-modal"); renderHome(); updateDescMasterBadge(); showToast("学習データをリセットしました");
 }
 function exportJSON() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
@@ -1721,6 +1971,291 @@ function resetQuizUI() {
   document.getElementById("quiz-play").style.display = "none";
   document.getElementById("quiz-result").style.display = "none";
   document.getElementById("quiz-setup").style.display = "block";
+}
+
+// =========================================================
+// 6.5 記述問題道場ロジック（漢字指定35問 ＋ 理由・特色説明35問）
+// =========================================================
+let descMode = "kanji"; // kanji | essay | mix
+let dList = [], dIdx = 0, dOk = 0, dTri = 0, dWrong = [], dAnswered = false;
+
+function setDescMode(m) {
+  descMode = m;
+  document.getElementById("dm-kanji").classList.toggle("active", m==="kanji");
+  document.getElementById("dm-essay").classList.toggle("active", m==="essay");
+  document.getElementById("dm-mix").classList.toggle("active", m==="mix");
+}
+
+function isDescMastered(id) {
+  const s = state.descStats[id];
+  return s && s.ok > 0;
+}
+
+function updateDescMasterBadge() {
+  const m = ALL_DESC.filter(d => isDescMastered(d.id)).length;
+  const el = document.getElementById("desc-master-badge");
+  if (el) el.textContent = `習得 ${m} / ${ALL_DESC.length}`;
+}
+
+function startDesc(customList = null) {
+  const errEl = document.getElementById("d-setup-err");
+  errEl.style.display = "none";
+  let pool = [];
+  if (customList) {
+    pool = shuffle(customList);
+  } else {
+    const f = document.getElementById("d-field").value;
+    const flt = document.getElementById("d-filter").value;
+    const cnt = parseInt(document.getElementById("d-count").value, 10);
+    pool = descMode === "kanji" ? [...DESC_KANJI] : descMode === "essay" ? [...DESC_ESSAY] : [...ALL_DESC];
+    pool = pool.filter(d => {
+      if (f !== "all" && d.f !== f) return false;
+      if (flt === "unmastered" && isDescMastered(d.id)) return false;
+      if (flt === "weak") {
+        const s = state.descStats[d.id];
+        const isW = state.descWeak.includes(d.id) || (s && (s.ng > 0 || s.tri > 0) && s.ok === 0);
+        if (!isW) return false;
+      }
+      return true;
+    });
+    if (pool.length === 0) {
+      errEl.textContent = "該当する記述問題がありません。別の条件を選んでください。";
+      errEl.style.display = "block";
+      return;
+    }
+    // 漢字指定の先頭問題（仙台市）を出やすくしつつシャッフル
+    const sendai = pool.find(d => d.id === "dk1");
+    pool = shuffle(pool);
+    if (sendai && !isDescMastered("dk1") && descMode === "kanji") {
+      pool = [sendai, ...pool.filter(d => d.id !== "dk1")];
+    }
+    if (cnt > 0 && pool.length > cnt) pool = pool.slice(0, cnt);
+  }
+
+  dList = pool; dIdx = 0; dOk = 0; dTri = 0; dWrong = [];
+  document.getElementById("desc-setup").style.display = "none";
+  document.getElementById("desc-result").style.display = "none";
+  document.getElementById("desc-play").style.display = "block";
+  renderDescQ();
+}
+
+function renderDescQ() {
+  dAnswered = false;
+  const d = dList[dIdx];
+  const f = FIELDS[d.f];
+  document.getElementById("dp-type-badge").textContent = d.type === "kanji" ? "🀄 漢字指定・短答" : "📝 理由・特色・説明";
+  const fbB = document.getElementById("dp-field-badge");
+  fbB.className = "badge " + f.badge; fbB.textContent = f.name;
+  document.getElementById("dp-prog").textContent = `${dIdx + 1} / ${dList.length}`;
+  document.getElementById("dp-bar").style.width = `${((dIdx + 1) / dList.length) * 100}%`;
+  document.getElementById("dp-q").textContent = `Q${dIdx + 1}. ${d.q}`;
+  document.getElementById("dp-fb").className = "feedback-box";
+
+  if (d.type === "kanji") {
+    document.getElementById("dp-kanji-area").style.display = "block";
+    document.getElementById("dp-essay-area").style.display = "none";
+    const inp = document.getElementById("dk-input");
+    inp.value = ""; inp.disabled = false; inp.focus();
+    document.getElementById("dk-warn").style.display = "none";
+    document.getElementById("dk-hint-out").style.display = "none";
+    document.getElementById("dk-submit-btn").disabled = false;
+    document.getElementById("dk-giveup-btn").disabled = false;
+  } else {
+    document.getElementById("dp-kanji-area").style.display = "none";
+    document.getElementById("dp-essay-area").style.display = "block";
+    const ta = document.getElementById("de-input");
+    ta.value = ""; ta.disabled = false; ta.focus();
+    updateEssayCount();
+    document.getElementById("de-submit-btn").disabled = false;
+    document.getElementById("de-think-btn").disabled = false;
+  }
+}
+
+function showDkHint(kind) {
+  const d = dList[dIdx];
+  const out = document.getElementById("dk-hint-out");
+  if (kind === "len") out.textContent = `📏 文字数ヒント：漢字 ${d.a.replace(/[・]/g,"").length} 文字`;
+  else if (kind === "first") out.textContent = `🔤 1文字目ヒント：「${d.a.charAt(0)}」`;
+  else out.textContent = `🗣️ 読みがなヒント：「${d.yomi}」`;
+  out.style.display = "block";
+}
+
+function normalizeKanjiStr(s) {
+  return s.trim().replace(/[・\s　\-ー]/g, "").replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+}
+
+function submitDkAnswer(giveUp) {
+  if (dAnswered) return;
+  const d = dList[dIdx];
+  const raw = document.getElementById("dk-input").value.trim();
+  const warn = document.getElementById("dk-warn");
+
+  if (!giveUp) {
+    if (!raw) { showToast("解答を入力するか「答えを見る」を押してね"); return; }
+    // ひらがな・カタカナのみの場合は漢字チェック警告
+    if (/^[\u3040-\u309F\u30A0-\u30FFー・\s]+$/.test(raw)) {
+      warn.style.display = "block";
+      playTone(false);
+      return;
+    }
+  }
+  warn.style.display = "none";
+  dAnswered = true;
+  document.getElementById("dk-input").disabled = true;
+  document.getElementById("dk-submit-btn").disabled = true;
+  document.getElementById("dk-giveup-btn").disabled = true;
+
+  const norm = normalizeKanjiStr(raw);
+  const valid = [d.a, ...(d.alt || [])].map(normalizeKanjiStr);
+  const isOk = !giveUp && valid.includes(norm);
+
+  recordDescResult(d.id, isOk ? "ok" : "ng");
+  playTone(isOk);
+  if (isOk) dOk++; else dWrong.push(d);
+
+  const fb = document.getElementById("dp-fb");
+  fb.className = "feedback-box show " + (isOk ? "ok" : "ng");
+  document.getElementById("dp-fb-title").textContent = isOk ? "⭕ 漢字バッチリ正解！" : (giveUp ? "📖 模範解答を確認しよう" : `❌ 惜しい！ あなたの解答：「${raw}」`);
+  document.getElementById("dp-kw-section").style.display = "none";
+  document.getElementById("dp-model-ans").textContent = d.a;
+  document.getElementById("dp-yomi").textContent = `読み：${d.yomi}`;
+  document.getElementById("dp-exp").textContent = d.e;
+  const pt = document.getElementById("dp-point");
+  pt.style.display = "block";
+  pt.innerHTML = `<strong>⚠️ 漢字ミス注意ポイント：</strong>${d.pt}`;
+  document.getElementById("dp-self-grade").style.display = "none";
+  document.getElementById("dp-fb-actions").style.display = "flex";
+  updateDescWeakBtn(d.id);
+  document.getElementById("dp-next-btn").textContent = (dIdx + 1 === dList.length) ? "結果を見る →" : "次の問題へ →";
+}
+
+function updateEssayCount() {
+  const len = document.getElementById("de-input").value.trim().length;
+  document.getElementById("de-count").textContent = `現在 ${len} 文字`;
+}
+
+function submitDeAnswer(thinkOnly) {
+  if (dAnswered) return;
+  const d = dList[dIdx];
+  const raw = document.getElementById("de-input").value.trim();
+  if (!thinkOnly && !raw) { showToast("解答を入力するか「頭の中で答えて模範解答を見る」を押してね"); return; }
+
+  document.getElementById("de-input").disabled = true;
+  document.getElementById("de-submit-btn").disabled = true;
+  document.getElementById("de-think-btn").disabled = true;
+
+  const fb = document.getElementById("dp-fb");
+  fb.className = "feedback-box show";
+  document.getElementById("dp-fb-title").textContent = thinkOnly ? "💭 模範解答と自分の考えを比べてみよう" : "🔍 キーワード自動チェック結果";
+
+  const kwSec = document.getElementById("dp-kw-section");
+  const kwWrap = document.getElementById("dp-kw-badges");
+  if (!thinkOnly) {
+    kwSec.style.display = "block";
+    let hitCnt = 0;
+    kwWrap.innerHTML = d.kws.map(group => {
+      const hit = group.some(w => raw.includes(w));
+      if (hit) hitCnt++;
+      return `<span class="kw-badge ${hit ? "kw-hit" : "kw-miss"}">${hit ? "✔" : "✖"} ${group[0]}</span>`;
+    }).join("");
+    document.getElementById("dp-fb-title").textContent = `🔍 キーワード達成：${hitCnt} / ${d.kws.length} 個`;
+  } else {
+    kwSec.style.display = "none";
+  }
+
+  document.getElementById("dp-model-ans").textContent = d.a;
+  document.getElementById("dp-yomi").textContent = "";
+  document.getElementById("dp-exp").textContent = "";
+  const pt = document.getElementById("dp-point");
+  pt.style.display = "block";
+  pt.innerHTML = `<strong>📌 採点基準ポイント：</strong>${d.pt}`;
+
+  document.getElementById("dp-self-grade").style.display = "block";
+  document.getElementById("dp-fb-actions").style.display = "none";
+}
+
+function gradeEssay(res) {
+  if (dAnswered) return;
+  dAnswered = true;
+  const d = dList[dIdx];
+  recordDescResult(d.id, res);
+  playTone(res === "ok");
+  if (res === "ok") dOk++;
+  else if (res === "tri") { dTri++; dWrong.push(d); }
+  else dWrong.push(d);
+
+  const fb = document.getElementById("dp-fb");
+  fb.className = "feedback-box show " + (res === "ok" ? "ok" : "ng");
+  document.getElementById("dp-self-grade").style.display = "none";
+  document.getElementById("dp-fb-actions").style.display = "flex";
+  updateDescWeakBtn(d.id);
+  document.getElementById("dp-next-btn").textContent = (dIdx + 1 === dList.length) ? "結果を見る →" : "次の問題へ →";
+}
+
+function recordDescResult(id, res) {
+  if (!state.descStats[id]) state.descStats[id] = { ok:0, tri:0, ng:0 };
+  state.descStats[id][res]++;
+  const t = todayStr();
+  if (state.todayDate !== t) { state.todayDate = t; state.todayCount = 0; }
+  state.todayCount++;
+  if (state.lastStudyDate !== t) {
+    const yest = new Date(Date.now() - 86400000);
+    const yStr = `${yest.getFullYear()}-${String(yest.getMonth()+1).padStart(2,"0")}-${String(yest.getDate()).padStart(2,"0")}`;
+    state.streakDays = (state.lastStudyDate === yStr) ? state.streakDays + 1 : 1;
+    state.lastStudyDate = t;
+  }
+  saveState();
+}
+
+function updateDescWeakBtn(id) {
+  const btn = document.getElementById("dp-weak-btn");
+  const on = state.descWeak.includes(id);
+  btn.textContent = on ? "★ 苦手登録済み（解除）" : "☆ 苦手登録";
+  btn.className = on ? "btn btn-danger btn-sm" : "btn btn-outline btn-sm";
+}
+function toggleDescWeak() {
+  const id = dList[dIdx].id;
+  if (state.descWeak.includes(id)) state.descWeak = state.descWeak.filter(x => x !== id);
+  else state.descWeak.push(id);
+  saveState(); updateDescWeakBtn(id);
+}
+
+function nextDescQuestion() {
+  dIdx++;
+  if (dIdx < dList.length) renderDescQ();
+  else showDescResult();
+}
+
+function showDescResult() {
+  document.getElementById("desc-play").style.display = "none";
+  document.getElementById("desc-result").style.display = "block";
+  const pct = Math.round((dOk / dList.length) * 100);
+  document.getElementById("dr-score").textContent = `完答 ${dOk} / ${dList.length} 問（${pct}%）` + (dTri ? `・惜しい ${dTri}問` : "");
+  document.getElementById("dr-msg").textContent = pct >= 80 ? "記述力バッチリ！定期テストでも高得点が狙えます！" : "模範解答とキーワードを見直して再挑戦しよう！";
+
+  const rBtn = document.getElementById("dr-retry-btn");
+  const wWrap = document.getElementById("dr-wrong-list");
+  if (dWrong.length > 0) {
+    rBtn.style.display = "inline-flex";
+    wWrap.innerHTML = `<div style="font-weight:800; margin-bottom:8px;">📝 復習したい記述問題（${dWrong.length}問）</div>` +
+      dWrong.map(d => `<div style="padding:12px; background:var(--surface-2); border-left:4px solid var(--special); border-radius:10px; margin-bottom:8px;">
+        <div style="font-weight:800; font-size:0.9rem;">${d.q}</div>
+        <div style="color:var(--primary); font-weight:800; margin:4px 0;">模範解答：${d.a}</div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">${d.pt}</div>
+      </div>`).join("");
+  } else {
+    rBtn.style.display = "none"; wWrap.innerHTML = "";
+  }
+  updateDescMasterBadge();
+}
+
+function retryDescWrong() { if (dWrong.length) startDesc([...dWrong]); }
+function abortDesc() { resetDescUI(); }
+function resetDescUI() {
+  document.getElementById("desc-play").style.display = "none";
+  document.getElementById("desc-result").style.display = "none";
+  document.getElementById("desc-setup").style.display = "block";
+  updateDescMasterBadge();
 }
 
 // =========================================================
@@ -2052,12 +2587,30 @@ function renderTimeline() {
 
 function runSearch() {
   const kw = document.getElementById("search-box").value.trim().toLowerCase();
-  const hits = kw === "" ? QUESTIONS.slice(0, 25) : QUESTIONS.filter(q =>
+  const hitsQ = kw === "" ? QUESTIONS.slice(0, 20) : QUESTIONS.filter(q =>
     q.a.toLowerCase().includes(kw) || q.q.toLowerCase().includes(kw) || q.e.toLowerCase().includes(kw) ||
     q.y.some(y => y.toLowerCase().includes(kw)) || (state.memos[q.id] || "").toLowerCase().includes(kw)
   );
-  document.getElementById("search-meta").textContent = kw === "" ? `全250問中 最初の25件を表示（検索すると全件から絞り込み）` : `「${kw}」の検索結果：${hits.length}件`;
-  document.getElementById("search-list").innerHTML = hits.map(q => `
+  const hitsD = kw === "" ? ALL_DESC.slice(0, 5) : ALL_DESC.filter(d =>
+    d.a.toLowerCase().includes(kw) || d.q.toLowerCase().includes(kw) || (d.yomi || "").toLowerCase().includes(kw) || (d.pt || "").toLowerCase().includes(kw)
+  );
+  document.getElementById("search-meta").textContent = kw === ""
+    ? `通常250問＋記述70問から一部表示（キーワード入力で全320問を横断検索）`
+    : `「${kw}」の検索結果：通常 ${hitsQ.length}件 ／ 記述 ${hitsD.length}件`;
+
+  const htmlD = hitsD.map(d => `
+    <div class="card" style="padding:14px; margin-bottom:10px; border-left:4px solid var(--special);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <span class="badge badge-special">${d.type==="kanji"?"✍️ 漢字指定記述":"✍️ 理由・特色記述"}</span>
+        <span class="badge ${FIELDS[d.f].badge}">${FIELDS[d.f].name}</span>
+      </div>
+      <div style="font-weight:800; font-size:0.9rem; margin-bottom:4px;">${d.q}</div>
+      <div style="font-weight:900; color:var(--primary); font-size:0.95rem; margin-bottom:4px;">模範解答：${d.a}</div>
+      <div style="font-size:0.82rem; color:var(--text-muted);">${d.pt}</div>
+    </div>
+  `).join("");
+
+  const htmlQ = hitsQ.map(q => `
     <div class="card" style="padding:14px; margin-bottom:10px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
         <span style="font-weight:900; color:var(--primary); font-size:1.02rem;">${q.a} <span style="font-size:0.78rem; color:var(--text-muted);">(${q.y[0]})</span></span>
@@ -2069,6 +2622,7 @@ function runSearch() {
         style="font-size:0.82rem; padding:6px 10px;" oninput="saveMemoById(${q.id}, this.value)">
     </div>
   `).join("");
+  document.getElementById("search-list").innerHTML = htmlD + htmlQ;
 }
 function saveMemoById(id, val) {
   if (val.trim()) state.memos[id] = val; else delete state.memos[id];
@@ -2080,6 +2634,11 @@ function saveMemoById(id, val) {
 // =========================================================
 document.addEventListener("keydown", e => {
   const tag = document.activeElement.tagName;
+  // 記述道場 漢字指定 Enter判定・次へ
+  if (document.getElementById("view-desc").classList.contains("active") && document.getElementById("desc-play").style.display === "block" && e.key === "Enter" && tag !== "TEXTAREA") {
+    if (dAnswered) { e.preventDefault(); nextDescQuestion(); return; }
+    if (dList[dIdx] && dList[dIdx].type === "kanji") { e.preventDefault(); submitDkAnswer(false); return; }
+  }
   // 暗記カード Space反転
   if (document.getElementById("view-cards").classList.contains("active") && e.code === "Space" && tag !== "INPUT") {
     e.preventDefault(); flipFc(); return;
@@ -2107,6 +2666,7 @@ window.onload = function() {
   updateQuizUnitSelect();
   updateFcUnits();
   renderHome();
+  updateDescMasterBadge();
   nextPrefQ();
   nextMapQ();
   renderMapCatalog();
